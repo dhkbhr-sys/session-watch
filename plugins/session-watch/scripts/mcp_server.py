@@ -1,8 +1,9 @@
 """세션 감시에 묻는 문(MCP, 표준 입출력). 지켜보는 일은 watch.py가 하고, 여기는 물어볼 때만 답한다."""
-import json, subprocess, sys
+import json, os, subprocess, sys
 from pathlib import Path
 import watch
 
+WATCH = str(Path(watch.__file__).resolve())
 ROOM = {'type': 'object', 'properties': {'room': {'type': 'string', 'description': 'session_status에 나온 방 이름'}}, 'required': ['room'], 'additionalProperties': False}
 TOOLS = [
     {'name': 'session_status', 'description': '지금 어느 방이 서 있고, 일하고, 쉬는지 보여 준다. 읽기만 한다.', 'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False}, 'annotations': {'readOnlyHint': True, 'openWorldHint': False}},
@@ -16,7 +17,7 @@ def call(name, a):
     w = watch.Watch(watch.settings())
     if name == 'session_status': return w.report()
     if name == 'wake_session':                                             # 예약과 겹치지 않게 따로 띄워 한 번만 돌린다
-        r = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(Path(watch.__file__)), 'wake', str(a.get('room', ''))], stdin=subprocess.DEVNULL, capture_output=True, timeout=90, **watch.NOWIN)
+        r = subprocess.run([sys.executable, '-B', '-X', 'utf8', WATCH, 'wake', str(a.get('room', ''))], stdin=subprocess.DEVNULL, capture_output=True, timeout=90, **watch.NOWIN)
         return r.stdout.decode('utf-8', 'replace').strip() or f'끝 코드 {r.returncode}'
     raise ValueError(f'없는 도구 {name}')
 
@@ -33,6 +34,7 @@ def answer(o):
 
 
 def main():
+    os.chdir(Path.home())                                                  # 제 폴더 안에 서 있으면 윈도우가 그 폴더를 새 판으로 못 바꾼다
     for raw in sys.stdin.buffer:
         try: o = json.loads(raw)
         except ValueError: continue

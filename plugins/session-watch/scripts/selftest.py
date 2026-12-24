@@ -78,5 +78,12 @@ try:
     q = [{'id': 1, 'method': 'initialize', 'params': {'protocolVersion': '2025-06-18'}}, {'method': 'notifications/initialized'}, {'id': 2, 'method': 'tools/list'}, {'id': 3, 'method': 'tools/call', 'params': {'name': 'session_status', 'arguments': {}}}, {'id': 4, 'method': 'tools/call', 'params': {'name': 'wake_session', 'arguments': {'room': '팀A'}}}, {'id': 5, 'method': '없는것'}]
     GOT.unlink(missing_ok=True); r = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(HERE / 'mcp_server.py')], input='\n'.join(json.dumps({'jsonrpc': '2.0', **x}) for x in q).encode(), capture_output=True, timeout=60, **W.NOWIN); a = {x['id']: x for x in map(json.loads, r.stdout.decode('utf-8').splitlines())}
     eq('묻는 문(MCP): 도구 셋', [x['name'] for x in a[2]['result']['tools']], ['session_status', 'session_log', 'wake_session']); eq('묻는 문: 누가 서 있나', '팀A: 서 있음' in a[3]['result']['content'][0]['text'], True); eq('묻는 문: 깨우기', (a[4]['result']['content'][0]['text'], GOT.exists()), ('팀A: 깨움', True)); eq('묻는 문: 모르는 것은 오류로', (a[5]['error']['code'], len(a)), (-32601, 5))
+    plug = BOX / 'plug'; shutil.copytree(HERE, plug / 'scripts', ignore=shutil.ignore_patterns('__pycache__')); m = subprocess.Popen([sys.executable, '-B', '-X', 'utf8', './scripts/mcp_server.py'], cwd=plug, stdin=subprocess.PIPE, stdout=subprocess.PIPE, **W.NOWIN)
+    try:
+        m.stdin.write(b'{"jsonrpc":"2.0","id":1,"method":"ping"}\n'); m.stdin.flush(); m.stdout.readline()
+        try: plug.rename(BOX / 'plug-2'); free = True
+        except OSError: free = False
+        eq('묻는 문이 떠 있어도 폴더를 새 판으로 바꿀 수 있음', free, True)
+    finally: m.stdin.close(); m.wait(20); m.stdout.close()
     print(f'{ok}개 모두 됨')
 finally: shutil.rmtree(BOX, ignore_errors=True)

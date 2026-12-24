@@ -12,7 +12,7 @@
 import ctypes, datetime, glob, json, os, re, shutil, subprocess, sys, threading, time, uuid
 from pathlib import Path
 
-VERSION = '1.0.3'
+VERSION = '1.0.4'
 HERE = Path(__file__).resolve().parent
 BASE = Path(os.environ.get('SESSION_WATCH_HOME') or (HERE.parent if HERE.name == 'app' else Path.home() / '.session-watch'))   # 깐 것은 제 폴더를 쓴다
 CODEX = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex')
