@@ -1,0 +1,16 @@
+{
+  "rooms": {
+    "관리방": { "json": "C:/경로/방-표.json", "key": "default" },
+    "팀A": { "json": "C:/경로/방-표.json", "key": "teamA.thread" },
+    "팀B": { "text": "C:/경로/지금-방.md" },
+    "팀C": { "id": "00000000-0000-0000-0000-000000000000" }
+  },
+  "above": "관리방",
+  "wake": ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:/경로/깨우기.ps1", "-Thread", "{thread}", "-Prompt", "{file}"],
+  "open": ["cmd", "/c", "start", "", "codex://threads/{thread}"],
+  "machine": ["[자동]"],
+  "workers": "",
+  "mail": { "json": "", "names": {} },
+  "minutes": { "stand": 15, "boss": 15, "fresh": 90, "gap": 30 },
+  "per_day": 12
+}
