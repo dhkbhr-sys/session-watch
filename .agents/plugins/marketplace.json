@@ -1,0 +1,12 @@
+{
+  "name": "session-watch",
+  "interface": { "displayName": "세션 감시" },
+  "plugins": [
+    {
+      "name": "session-watch",
+      "source": { "source": "local", "path": "./plugins/session-watch" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}
