@@ -1,0 +1,17 @@
+{
+  "name": "session-watch",
+  "version": "1.0.3",
+  "description": "혼자 서 있는 코덱스 방을 프로그램이 찾아 깨운다. 지켜보는 동안 모델을 부르지 않는다.",
+  "author": { "name": "dhkbhr-sys" },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "세션 감시",
+    "shortDescription": "서 있는 방을 찾아 깨우기",
+    "longDescription": "끝났는데 조용하거나, 답을 기다리거나, 막혀서 서 있는 코덱스 방을 윈도우 예약이 5분마다 찾아 깨운다. 지켜보는 동안은 사용량이 들지 않는다.",
+    "developerName": "dhkbhr-sys",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": ["지금 누가 서 있어?", "세션 감시 깔아 줘"]
+  }
+}
