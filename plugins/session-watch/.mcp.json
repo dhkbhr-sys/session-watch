@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "session-watch": {
+      "command": "pythonw",
+      "args": ["-B", "-X", "utf8", "./scripts/mcp_server.py"],
+      "cwd": "."
+    }
+  }
+}
