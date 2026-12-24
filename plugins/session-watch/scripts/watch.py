@@ -9,10 +9,10 @@
 설정 ~/.session-watch/settings.json, 기록 ~/.session-watch/watch.log
 멈추기: ~/.session-watch/off 라는 빈 파일을 만든다.
 """
-import ctypes, datetime, glob, json, os, re, shutil, subprocess, sys, threading, time, uuid
+import ctypes, datetime, glob, hashlib, json, os, re, shutil, subprocess, sys, threading, time, uuid
 from pathlib import Path
 
-VERSION = '1.0.4'
+VERSION = '1.0.5'
 HERE = Path(__file__).resolve().parent
 BASE = Path(os.environ.get('SESSION_WATCH_HOME') or (HERE.parent if HERE.name == 'app' else Path.home() / '.session-watch'))   # 깐 것은 제 폴더를 쓴다
 CODEX = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex')
@@ -289,14 +289,17 @@ def tail_log(n=20):
     except OSError: return '아직 기록이 없음'
 
 
+def lock_name(base): return 'Local\\session-watch-' + hashlib.sha256(str(Path(base).resolve()).lower().encode('utf-8')).hexdigest()[:12]   # 깔린 자리마다 따로 잠근다
+
+
 def main(argv):
     what = argv[0] if argv else 'status'
     if what == 'log': print(tail_log(*argv[1:2])); return 0
     if what not in ('status', 'tick', 'wake') or (what == 'wake' and len(argv) < 2): print(__doc__); return 64
     if what == 'tick' and (BASE / 'off').exists(): return 0
     if what != 'status' and os.name == 'nt':
-        ctypes.windll.kernel32.CreateMutexW(None, False, 'Local\\session-watch')
-        if ctypes.windll.kernel32.GetLastError() == 183: print('이미 돌고 있음'); return 3
+        k = ctypes.WinDLL('kernel32', use_last_error=True); k.CreateMutexW(None, False, lock_name(BASE))
+        if ctypes.get_last_error() == 183: print('이미 돌고 있음'); return 3
     try:
         w = Watch(settings(), '--dry' in argv)
         if what == 'status': print(w.report())
