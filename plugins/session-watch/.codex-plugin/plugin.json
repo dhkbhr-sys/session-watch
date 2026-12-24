@@ -1,6 +1,6 @@
 {
   "name": "session-watch",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "혼자 서 있는 코덱스 방을 프로그램이 찾아 깨운다. 지켜보는 동안 모델을 부르지 않는다.",
   "author": { "name": "dhkbhr-sys" },
   "skills": "./skills/",
